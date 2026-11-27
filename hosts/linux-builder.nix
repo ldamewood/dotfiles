@@ -20,11 +20,23 @@ in
     '';
   };
 
+  options.hostSettings.linuxBuilderCores = lib.mkOption {
+    type = lib.types.int;
+    default = 6;
+    description = "CPU cores given to the linux-builder VM.";
+  };
+
+  options.hostSettings.linuxBuilderMemorySize = lib.mkOption {
+    type = lib.types.int;
+    default = 32 * 1024;
+    description = "Memory (MiB) given to the linux-builder VM.";
+  };
+
   config = {
     # Manages the linux-builder VM for aarch64-linux builds
     nix.linux-builder = {
       enable = true;
-      maxJobs = 16;
+      maxJobs = cfg.linuxBuilderCores;
       ephemeral = true;
       supportedFeatures = [
         "nixos-test"
@@ -40,9 +52,9 @@ in
         virtualisation = {
           darwin-builder = {
             diskSize = 300 * 1024;
-            memorySize = 32 * 1024;
+            memorySize = cfg.linuxBuilderMemorySize;
           };
-          cores = 6;
+          cores = cfg.linuxBuilderCores;
         };
       };
     };
