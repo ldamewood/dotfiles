@@ -16,4 +16,11 @@
   # Scale it down to leave headroom for the host OS and Jellyfin.
   hostSettings.linuxBuilderCores = 2;
   hostSettings.linuxBuilderMemorySize = 3 * 1024;
+
+  # squash is a server: if it system-sleeps, SSH, Jellyfin and the
+  # linux-builder all become unreachable (the macOS default had it sleeping
+  # after 1 minute idle). The display may still sleep. Wake-on-LAN lets a
+  # network packet wake it if it ever does go to sleep.
+  power.sleep.computer = "never";
+  networking.wakeOnLan.enable = true;
 }
