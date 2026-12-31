@@ -8,6 +8,24 @@
 }:
 
 {
+  # gfxstream 0.1.2 (podman -> krunkit -> libkrun-efi -> rutabaga_gfx) fails
+  # to build on darwin with nixpkgs' newer clang, which promotes
+  # -Wincompatible-pointer-types to an error (MacNative.m passes an
+  # IOSurfaceRef* where an IOSurfaceRef is expected). Downgrade it back to a
+  # warning until nixpkgs fixes it; drop this overlay once it builds without.
+  nixpkgs.overlays = [
+    (final: prev: {
+      gfxstream = prev.gfxstream.overrideAttrs (old: {
+        env = (old.env or { }) // {
+          NIX_CFLAGS_COMPILE = toString [
+            (old.env.NIX_CFLAGS_COMPILE or "")
+            "-Wno-error=incompatible-pointer-types"
+          ];
+        };
+      });
+    })
+  ];
+
   home.packages = with pkgs; [
     btop
     tmux
